@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Pong Arena</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hud">
+        <h1>Neon Pong Arena</h1>
+        <div class="scoreboard">
+          <div class="score-card">
+            <span class="label">Player</span>
+            <span id="player-score">0</span>
+          </div>
+          <div class="score-card">
+            <span class="label">AI</span>
+            <span id="ai-score">0</span>
+          </div>
+          <div class="score-card">
+            <span class="label">Round</span>
+            <span id="round">1</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="arena-wrap">
+        <canvas id="game" width="900" height="520" aria-label="Ping pong game area"></canvas>
+      </section>
+
+      <footer class="controls">
+        <div class="btn-row">
+          <button id="start-btn" type="button">Start</button>
+          <button id="pause-btn" type="button">Pause</button>
+          <button id="reset-btn" type="button">Reset</button>
+        </div>
+        <p id="message">Use W/S or Arrow Up/Down to move. First to 7 wins.</p>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
