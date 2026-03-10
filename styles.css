@@ -1,11 +1,13 @@
 :root {
   --bg1: #041425;
   --bg2: #0b2740;
-  --panel: #0e2035dd;
+  --panel: rgba(14, 32, 53, 0.86);
   --text: #e8f5ff;
+  --muted: #a7c9de;
   --accent: #00c8ff;
   --accent2: #ff5fa2;
   --line: #9ed8ff66;
+  --gold: #ffd166;
 }
 
 * {
@@ -14,7 +16,7 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100svh;
   background:
     radial-gradient(circle at 20% 12%, #0d3e66 0, transparent 35%),
     radial-gradient(circle at 80% 88%, #511447 0, transparent 30%),
@@ -27,17 +29,33 @@ body {
 }
 
 .app {
-  width: min(980px, 100%);
+  width: min(1020px, 100%);
   background: var(--panel);
-  border-radius: 16px;
+  border-radius: 20px;
   border: 1px solid #ffffff2e;
   box-shadow: 0 18px 40px #00000055;
   padding: 16px;
 }
 
-.hud h1 {
-  margin: 0 0 10px;
-  font-size: clamp(1.4rem, 2.8vw, 2rem);
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title-block h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
 }
 
 .scoreboard {
@@ -50,7 +68,7 @@ body {
   min-width: 110px;
   background: #ffffff14;
   border: 1px solid #ffffff2e;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 8px 12px;
 }
 
@@ -58,6 +76,7 @@ body {
   display: block;
   font-size: 0.78rem;
   opacity: 0.9;
+  color: var(--muted);
 }
 
 .score-card span:last-child {
@@ -66,11 +85,13 @@ body {
 }
 
 .arena-wrap {
+  position: relative;
   margin: 14px 0;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid #ffffff33;
   padding: 8px;
   background: #051a2cb3;
+  overflow: hidden;
 }
 
 canvas {
@@ -79,6 +100,33 @@ canvas {
   display: block;
   border-radius: 10px;
   background: linear-gradient(180deg, #03182b, #081f34);
+  touch-action: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  background: rgba(2, 12, 22, 0.55);
+  backdrop-filter: blur(3px);
+  border-radius: 10px;
+  transition: opacity 140ms ease;
+}
+
+.overlay strong {
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+}
+
+.overlay span {
+  color: var(--muted);
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .controls {
@@ -89,9 +137,11 @@ canvas {
   flex-wrap: wrap;
 }
 
-.btn-row {
+.btn-row,
+.mobile-controls {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 button {
@@ -100,12 +150,16 @@ button {
   background: var(--accent);
   color: #001a2a;
   font-weight: 700;
-  padding: 9px 14px;
+  padding: 10px 15px;
   cursor: pointer;
 }
 
+button:active {
+  transform: translateY(1px);
+}
+
 #pause-btn {
-  background: #ffd166;
+  background: var(--gold);
   color: #2a1c00;
 }
 
@@ -119,12 +173,29 @@ button {
   font-weight: 600;
 }
 
-@media (max-width: 680px) {
+.mobile-controls {
+  display: none;
+  margin-top: 12px;
+}
+
+.mobile-controls button {
+  flex: 1 1 180px;
+}
+
+@media (max-width: 720px) {
+  body {
+    padding: 10px;
+  }
+
   .app {
     padding: 12px;
   }
 
   .score-card {
     min-width: 92px;
+  }
+
+  .mobile-controls {
+    display: flex;
   }
 }

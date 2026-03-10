@@ -9,7 +9,10 @@
   <body>
     <main class="app">
       <header class="hud">
-        <h1>Neon Pong Arena</h1>
+        <div class="title-block">
+          <p class="eyebrow">Arcade Duel</p>
+          <h1>Neon Pong Arena</h1>
+        </div>
         <div class="scoreboard">
           <div class="score-card">
             <span class="label">Player</span>
@@ -23,11 +26,19 @@
             <span class="label">Round</span>
             <span id="round">1</span>
           </div>
+          <div class="score-card">
+            <span class="label">Speed</span>
+            <span id="pace">1.0x</span>
+          </div>
         </div>
       </header>
 
       <section class="arena-wrap">
         <canvas id="game" width="900" height="520" aria-label="Ping pong game area"></canvas>
+        <div id="overlay" class="overlay" aria-live="polite">
+          <strong id="overlay-title">Ready?</strong>
+          <span id="overlay-copy">Press Start or tap the arena to begin.</span>
+        </div>
       </section>
 
       <footer class="controls">
@@ -38,6 +49,11 @@
         </div>
         <p id="message">Use W/S or Arrow Up/Down to move. First to 7 wins.</p>
       </footer>
+
+      <section class="mobile-controls" aria-label="Touch controls">
+        <button id="move-up-btn" type="button">Move Up</button>
+        <button id="move-down-btn" type="button">Move Down</button>
+      </section>
     </main>
 
     <script src="script.js"></script>
