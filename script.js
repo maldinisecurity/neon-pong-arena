@@ -47,6 +47,7 @@ let ended = false;
 let awaitingServe = true;
 let animationId = null;
 let lastFrame = null;
+let dragPointerId = null;
 
 const keys = new Set();
 const touchState = { up: false, down: false };
@@ -415,6 +416,13 @@ function setTouchDirection(direction, active) {
   touchState[direction] = active;
 }
 
+function setPlayerPaddleFromClientY(clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const normalizedY = ((clientY - rect.top) / rect.height) * COURT_H;
+  leftPaddle.y = normalizedY - PADDLE_H / 2;
+  clampPaddle(leftPaddle);
+}
+
 function bindHoldButton(button, direction) {
   const onPress = (event) => {
     event.preventDefault();
@@ -443,12 +451,36 @@ window.addEventListener("blur", () => {
   keys.clear();
   touchState.up = false;
   touchState.down = false;
+  dragPointerId = null;
 });
 
-canvas.addEventListener("pointerdown", () => {
+canvas.addEventListener("pointerdown", (event) => {
+  dragPointerId = event.pointerId;
+  setPlayerPaddleFromClientY(event.clientY);
+  if (canvas.setPointerCapture) {
+    canvas.setPointerCapture(event.pointerId);
+  }
   if (!running || paused || awaitingServe) {
     startGame();
   }
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  if (dragPointerId !== event.pointerId) {
+    return;
+  }
+  setPlayerPaddleFromClientY(event.clientY);
+});
+
+canvas.addEventListener("pointerup", (event) => {
+  if (dragPointerId !== event.pointerId) {
+    return;
+  }
+  dragPointerId = null;
+});
+
+canvas.addEventListener("pointercancel", () => {
+  dragPointerId = null;
 });
 
 startBtn.addEventListener("click", startGame);
