@@ -303,6 +303,9 @@ let awaitingServe = true;
 let animationId = null;
 let lastFrame = null;
 let dragPointerId = null;
+let rally = 0;
+let powerOrb = null;
+let playerBoostTimer = 0;
 
 const keys = new Set();
 const touchState = { up: false, down: false };
@@ -334,6 +337,8 @@ function resetBall(direction = 1) {
   ball.vx = Math.cos(angle) * ball.speed * direction;
   ball.vy = Math.sin(angle) * ball.speed;
   awaitingServe = false;
+  rally = 0;
+  powerOrb = null;
   updateHud();
 }
 
@@ -367,12 +372,13 @@ function updatePlayerVelocity() {
 }
 
 function updatePaddles(dt) {
+  playerBoostTimer = Math.max(0, playerBoostTimer - dt);
   updatePlayerVelocity();
   leftPaddle.y += leftPaddle.vy * dt;
   clampPaddle(leftPaddle);
 
   const aiTarget = ball.y - PADDLE_H / 2;
-  const aiSpeed = Math.min(560, AI_BASE_SPEED + (round - 1) * 18);
+  const aiSpeed = Math.min(560, AI_BASE_SPEED + (round - 1) * 18) * (playerBoostTimer > 0 ? 0.74 : 1);
   const diff = aiTarget - rightPaddle.y;
   const react = Math.max(-aiSpeed, Math.min(aiSpeed, diff * 6.5));
   rightPaddle.y += react * dt;
@@ -387,6 +393,15 @@ function paddleBounce(paddle, isLeft) {
   ball.speed = Math.min(700, ball.speed + 18);
   ball.vx = Math.cos(angle) * ball.speed * dir;
   ball.vy = Math.sin(angle) * ball.speed + paddle.vy * 0.18;
+  rally += 1;
+  if (rally >= 4 && !powerOrb) {
+    powerOrb = {
+      x: COURT_W / 2 + (Math.random() * 160 - 80),
+      y: 76 + Math.random() * (COURT_H - 152),
+      radius: 13,
+      pulse: 0,
+    };
+  }
 }
 
 function checkWallCollision() {
@@ -435,6 +450,8 @@ function scorePoint(playerWonPoint) {
     aiScore += 1;
   }
   round += 1;
+  rally = 0;
+  powerOrb = null;
   updateHud();
 
   if (playerScore >= WIN_SCORE || aiScore >= WIN_SCORE) {
@@ -445,6 +462,19 @@ function scorePoint(playerWonPoint) {
   stopBall();
   setMessage(playerWonPoint ? "You score. Tap Start for the next serve." : "AI scores. Tap Start to answer back.");
   setOverlay("Point Over", "Press Start or tap the arena for the next serve.");
+}
+
+function checkPowerOrb(dt) {
+  if (!powerOrb) {
+    return;
+  }
+  powerOrb.pulse += dt * 5;
+  if (Math.hypot(ball.x - powerOrb.x, ball.y - powerOrb.y) <= BALL_R + powerOrb.radius) {
+    powerOrb = null;
+    playerBoostTimer = 5;
+    ball.speed = Math.min(740, ball.speed + 44);
+    setMessage("Power rally. AI reaction slowed for five seconds.");
+  }
 }
 
 function checkScore() {
@@ -498,6 +528,21 @@ function drawBall() {
   ctx.fill();
 }
 
+function drawPowerOrb() {
+  if (!powerOrb) {
+    return;
+  }
+  const radius = powerOrb.radius + Math.sin(powerOrb.pulse) * 3;
+  ctx.save();
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = "rgba(251, 191, 36, 0.65)";
+  ctx.fillStyle = "#fbbf24";
+  ctx.beginPath();
+  ctx.arc(powerOrb.x, powerOrb.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawServeHint() {
   if (!awaitingServe || ended) {
     return;
@@ -515,6 +560,7 @@ function draw() {
   ctx.clearRect(0, 0, COURT_W, COURT_H);
   drawCrowdGlow();
   drawCenterLine();
+  drawPowerOrb();
   drawPaddle(leftPaddle, "#00e1ff");
   drawPaddle(rightPaddle, "#ff6fab");
   drawBall();
@@ -531,6 +577,7 @@ function updateBall(dt) {
 
   checkWallCollision();
   checkPaddleCollision();
+  checkPowerOrb(dt);
   checkScore();
 }
 
@@ -640,6 +687,9 @@ function resetGame() {
   keys.clear();
   touchState.up = false;
   touchState.down = false;
+  rally = 0;
+  powerOrb = null;
+  playerBoostTimer = 0;
 
   leftPaddle.y = COURT_H / 2 - PADDLE_H / 2;
   leftPaddle.vy = 0;

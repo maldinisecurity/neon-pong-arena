@@ -10,6 +10,8 @@ A playable browser ping pong game built with vanilla HTML, CSS, and JavaScript.
 - Increasing difficulty per round
 - Start, pause, and reset controls
 - First-to-7 win condition
+- Rally power orb that appears during longer exchanges
+- Temporary AI slow effect when the power orb is struck
 
 ## Run
 
